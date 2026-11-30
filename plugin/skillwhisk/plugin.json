@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "skillwhisk",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Find agent skills that fit your project, with specific reasons, timing, and official source links.",
   "homepage": "https://skillwhisk.vercel.app/",
   "repository": "https://github.com/PavanSargar/skillwhisk-plugin",
@@ -40,7 +40,7 @@
         ]
       },
       "publication": {
-        "release_notes": "First release with an offline SkillWhisk catalog, project-aware recommendations, and official sources.",
+        "release_notes": "Keeps recommendations grounded in SkillWhisk recipes and labels verified alternatives when no catalog skill fits.",
         "countries": []
       }
     }
