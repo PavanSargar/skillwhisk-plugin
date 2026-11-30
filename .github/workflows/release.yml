@@ -32,7 +32,13 @@ jobs:
         run: |
           version="$(python3 maintenance/package.py version)"
           tag="v$version"
-          if gh release view "$tag" --json isDraft,assets > "$RUNNER_TEMP/existing-release.json"; then
+          if gh release view "$tag" --json isDraft,assets,targetCommitish > "$RUNNER_TEMP/existing-release.json"; then
+            if jq -e '.isDraft' "$RUNNER_TEMP/existing-release.json" >/dev/null; then
+              jq -e --arg commit "$GITHUB_SHA" '.targetCommitish == $commit' "$RUNNER_TEMP/existing-release.json" >/dev/null
+              gh release upload "$tag" "dist/skillwhisk-$version.zip" "dist/skillwhisk-skill-$version.zip" --clobber
+              gh release edit "$tag" --draft=false
+              exit 0
+            fi
             jq -e --arg version "$version" '
               (.isDraft == false) and
               ((.assets | map(.name) | sort) ==

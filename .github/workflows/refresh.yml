@@ -57,7 +57,7 @@ jobs:
           git commit -m "Refresh SkillWhisk catalog"
           previous="$(git ls-remote origin "refs/heads/$BRANCH" | cut -f1)"
           git push "--force-with-lease=refs/heads/$BRANCH:$previous" origin "HEAD:refs/heads/$BRANCH"
-          pull="$(gh pr list --head "$BRANCH" --base "$base" --json number --jq '.[0].number // empty')"
+          pull="$(gh pr list --head "$BRANCH" --base "$base" --json number,isCrossRepository --jq 'map(select(.isCrossRepository == false))[0].number // empty')"
           if [[ -n "$pull" ]]; then
             gh pr edit "$pull" --body-file "$RUNNER_TEMP/catalog-summary.md"
           else
@@ -67,7 +67,7 @@ jobs:
         if: steps.catalog.outputs.changed == 'false' && inputs.dry_run != true
         run: |
           base="$(gh repo view --json defaultBranchRef --jq .defaultBranchRef.name)"
-          pull="$(gh pr list --head "$BRANCH" --base "$base" --json number --jq '.[0].number // empty')"
+          pull="$(gh pr list --head "$BRANCH" --base "$base" --json number,isCrossRepository --jq 'map(select(.isCrossRepository == false))[0].number // empty')"
           if [[ -n "$pull" ]]; then
             gh pr close "$pull" --comment "The live catalog now matches the published source."
           fi
