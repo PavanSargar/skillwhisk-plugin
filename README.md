@@ -46,4 +46,4 @@ python3 maintenance/package.py build
 
 The live check exits with status 1 when the catalog differs and 2 when the source cannot be read or validated. The regular release on `main` uses the manifest version. Increment it before merging other package changes. See the [Plugins Directory checklist](docs/DIRECTORY.md) for publishing the first and subsequent directory versions.
 
-[Support](https://github.com/PavanSargar/skillwhisk-plugin/issues) · [Privacy](docs/PRIVACY.md) · [Terms](docs/TERMS.md) · [License](LICENSE)
+[Evaluation](docs/EVALUATION.md) · [Support](https://github.com/PavanSargar/skillwhisk-plugin/issues) · [Privacy](docs/PRIVACY.md) · [Terms](docs/TERMS.md) · [License](LICENSE)
