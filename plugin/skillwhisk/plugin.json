@@ -1,0 +1,51 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "skillwhisk",
+  "version": "0.1.0",
+  "description": "Find agent skills that fit your project, with specific reasons, timing, and official source links.",
+  "homepage": "https://skillwhisk.vercel.app/",
+  "repository": "https://github.com/PavanSargar/skillwhisk-plugin",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "recommendations",
+    "project planning"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "SkillWhisk",
+        "shortDescription": "Find skills for your project",
+        "longDescription": "SkillWhisk recommends agent skills for projects, features, and reviews. It matches your task to a curated catalog and explains what each skill improves, when to use it, and where to get it. The bundled catalog is refreshed monthly when SkillWhisk changes.",
+        "category": "Developer Tools",
+        "capabilities": [],
+        "defaultPrompt": [
+          "Which skills would help me build a SaaS landing page?",
+          "Find skills for turning a narrated script into a short video.",
+          "Which skills should I use to review my app's accessibility before launch?"
+        ],
+        "websiteURL": "https://github.com/PavanSargar/skillwhisk-plugin",
+        "supportURL": "https://github.com/PavanSargar/skillwhisk-plugin/issues",
+        "privacyPolicyURL": "https://github.com/PavanSargar/skillwhisk-plugin/blob/main/docs/PRIVACY.md",
+        "termsOfServiceURL": "https://github.com/PavanSargar/skillwhisk-plugin/blob/main/docs/TERMS.md",
+        "logo": "./assets/skillwhisk.png",
+        "composerIcon": "./assets/skillwhisk.png",
+        "developerName": "Waystoweb Technologies"
+      },
+      "review": {
+        "prompts": [
+          "Which skills would you actually use to build a polished SaaS landing page with an accessible signup flow in Codex?",
+          "I'm making a narrated short video. Which skills can help with timing, captions, and rendering?",
+          "I've already installed the Web Design Guidelines skill. What should I use for a pre-launch UI review?"
+        ]
+      },
+      "publication": {
+        "release_notes": "First release with an offline SkillWhisk catalog, project-aware recommendations, and official sources.",
+        "countries": []
+      }
+    }
+  },
+  "author": {
+    "name": "Waystoweb Technologies"
+  }
+}

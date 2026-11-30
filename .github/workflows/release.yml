@@ -1,0 +1,59 @@
+name: Release SkillWhisk
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'plugin/**'
+  workflow_dispatch:
+
+concurrency:
+  group: skillwhisk-release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test and build the versioned ZIPs
+        run: |
+          python3 -m pip install -r maintenance/requirements.txt
+          python3 -m unittest discover -s maintenance -v
+          python3 maintenance/package.py build
+      - name: Publish one release per package version
+        run: |
+          version="$(python3 maintenance/package.py version)"
+          tag="v$version"
+          if gh release view "$tag" --json isDraft,assets > "$RUNNER_TEMP/existing-release.json"; then
+            jq -e --arg version "$version" '
+              (.isDraft == false) and
+              ((.assets | map(.name) | sort) ==
+                (["skillwhisk-" + $version + ".zip", "skillwhisk-skill-" + $version + ".zip"] | sort))
+              ' "$RUNNER_TEMP/existing-release.json" >/dev/null
+            mkdir -p "$RUNNER_TEMP/released"
+            gh release download "$tag" --pattern '*.zip' --dir "$RUNNER_TEMP/released"
+            python3 - "$RUNNER_TEMP/released" <<'PYTHON'
+          from pathlib import Path
+          import sys
+          from zipfile import ZipFile
+
+          for built in Path("dist").glob("*.zip"):
+              with ZipFile(built) as current, ZipFile(Path(sys.argv[1]) / built.name) as released:
+                  if (current.namelist() != released.namelist()
+                      or any(current.read(name) != released.read(name) for name in current.namelist())):
+                      raise SystemExit(f"{built.name} already exists with other contents. Bump the manifest version.")
+          PYTHON
+            echo "Release $tag already exists with both ZIPs."
+            exit 0
+          fi
+          python3 -c 'import json; print(json.load(open("plugin/skillwhisk/plugin.json"))["extensions"]["com.openai"]["publication"]["release_notes"])' > "$RUNNER_TEMP/release-notes.md"
+          gh release create "$tag" "dist/skillwhisk-$version.zip" "dist/skillwhisk-skill-$version.zip" \
+            --target "$GITHUB_SHA" --title "SkillWhisk $version" --notes-file "$RUNNER_TEMP/release-notes.md" --generate-notes

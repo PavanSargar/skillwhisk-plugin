@@ -1,0 +1,12 @@
+{
+  "name": "skillwhisk",
+  "interface": { "displayName": "SkillWhisk" },
+  "plugins": [
+    {
+      "name": "skillwhisk",
+      "source": { "source": "local", "path": "./plugin/skillwhisk" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Developer Tools"
+    }
+  ]
+}

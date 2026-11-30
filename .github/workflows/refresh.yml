@@ -1,0 +1,101 @@
+name: Refresh SkillWhisk catalog
+
+on:
+  schedule:
+    - cron: '23 4 1 * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Check the live catalog and show changes without opening a pull request
+        type: boolean
+        default: false
+
+concurrency:
+  group: skillwhisk-catalog-refresh
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: automated/catalog-refresh
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read live catalog and test the result
+        id: catalog
+        run: |
+          python3 -m pip install -r maintenance/requirements.txt
+          python3 maintenance/refresh_catalog.py --summary "$RUNNER_TEMP/catalog-summary.md"
+          cat "$RUNNER_TEMP/catalog-summary.md" >> "$GITHUB_STEP_SUMMARY"
+          python3 -m unittest discover -s maintenance -v
+          if [[ -z "$(git status --porcelain -- plugin)" ]]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Open or refresh the review pull request
+        if: steps.catalog.outputs.changed == 'true' && inputs.dry_run != true
+        run: |
+          python3 maintenance/package.py bump
+          python3 maintenance/package.py build
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          base="$(gh repo view --json defaultBranchRef --jq .defaultBranchRef.name)"
+          current="$(git ls-remote origin "refs/heads/$base" | cut -f1)"
+          if [[ "$current" != "$GITHUB_SHA" ]]; then
+            echo "The default branch moved during the refresh. Rerun against its current tip."
+            exit 1
+          fi
+          git add -- plugin
+          git commit -m "Refresh SkillWhisk catalog"
+          previous="$(git ls-remote origin "refs/heads/$BRANCH" | cut -f1)"
+          git push "--force-with-lease=refs/heads/$BRANCH:$previous" origin "HEAD:refs/heads/$BRANCH"
+          pull="$(gh pr list --head "$BRANCH" --base "$base" --json number --jq '.[0].number // empty')"
+          if [[ -n "$pull" ]]; then
+            gh pr edit "$pull" --body-file "$RUNNER_TEMP/catalog-summary.md"
+          else
+            gh pr create --base "$base" --head "$BRANCH" --title "Refresh SkillWhisk catalog" --body-file "$RUNNER_TEMP/catalog-summary.md"
+          fi
+      - name: Close a superseded catalog pull request
+        if: steps.catalog.outputs.changed == 'false' && inputs.dry_run != true
+        run: |
+          base="$(gh repo view --json defaultBranchRef --jq .defaultBranchRef.name)"
+          pull="$(gh pr list --head "$BRANCH" --base "$base" --json number --jq '.[0].number // empty')"
+          if [[ -n "$pull" ]]; then
+            gh pr close "$pull" --comment "The live catalog now matches the published source."
+          fi
+      - name: Record the refresh result
+        if: always() && inputs.dry_run != true
+        env:
+          JOB_STATUS: ${{ job.status }}
+          CHANGED: ${{ steps.catalog.outputs.changed }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          branch=refs/heads/catalog-refresh-status
+          previous="$(git ls-remote origin "$branch" | cut -f1)"
+          parents=()
+          if [[ -n "$previous" ]]; then
+            git fetch --depth=1 origin "$branch"
+            parents=(-p "$previous")
+          fi
+          {
+            echo "# SkillWhisk catalog refresh"
+            echo
+            printf 'Checked %s UTC. Result: %s.\n' "$(date -u +%F)" "$JOB_STATUS"
+            if [[ -n "$CHANGED" ]]; then
+              printf 'Catalog changed: %s.\n' "$CHANGED"
+            fi
+            printf '\n[Workflow run](%s/%s/actions/runs/%s)\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
+          } > "$RUNNER_TEMP/catalog-status.md"
+          blob="$(git hash-object -w "$RUNNER_TEMP/catalog-status.md")"
+          tree="$(printf '100644 blob %s\tREADME.md\n' "$blob" | git mktree)"
+          commit="$(git commit-tree "$tree" "${parents[@]}" -m "Record monthly catalog check")"
+          git push origin "$commit:$branch"

@@ -1,0 +1,6 @@
+interface:
+  display_name: SkillWhisk
+  short_description: Find skills for your next build
+  default_prompt: Which skills would improve my project?
+policy:
+  allow_implicit_invocation: true
