@@ -27,7 +27,7 @@ The `skillwhisk-<version>.zip` release asset contains the portable plugin for lo
 
 ## Update
 
-For the CLI installation, run `codex plugin marketplace upgrade skillwhisk` and start a new conversation. If the installed copy still shows the older version, remove and reinstall `skillwhisk@skillwhisk`. For the standalone install, replace the entire local `skillwhisk` folder with one from the latest release. If a release causes trouble, older ZIPs are available under [Releases](https://github.com/PavanSargar/skillwhisk-plugin/releases).
+For the CLI installation, run `codex plugin marketplace upgrade skillwhisk`, then `codex plugin add skillwhisk@skillwhisk`. Start a new conversation. For the standalone install, replace the entire local `skillwhisk` folder with one from the latest release. If a release causes trouble, older ZIPs are available under [Releases](https://github.com/PavanSargar/skillwhisk-plugin/releases).
 
 ## Catalog maintenance
 
@@ -44,6 +44,6 @@ python3 maintenance/refresh_catalog.py --check
 python3 maintenance/package.py build
 ```
 
-The live check exits with status 1 when the catalog differs and 2 when the source cannot be read or validated. The regular release on `main` uses the manifest version. Increment it before merging other package changes. Share new directory versions through the existing [OpenAI submission](https://developers.openai.com/plugins/deploy/submission).
+The live check exits with status 1 when the catalog differs and 2 when the source cannot be read or validated. The regular release on `main` uses the manifest version. Increment it before merging other package changes. See the [Plugins Directory checklist](docs/DIRECTORY.md) for publishing the first and subsequent directory versions.
 
 [Support](https://github.com/PavanSargar/skillwhisk-plugin/issues) · [Privacy](docs/PRIVACY.md) · [Terms](docs/TERMS.md) · [License](LICENSE)
