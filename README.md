@@ -1,6 +1,6 @@
 # SkillWhisk catalog refresh
 
-Checked 2026-11-30 UTC. Result: success.
-Catalog changed: false.
+Checked 2026-12-01 UTC. Result: success.
+Catalog changed: true.
 
-[Workflow run](https://github.com/PavanSargar/skillwhisk-plugin/actions/runs/46403524119)
+[Workflow run](https://github.com/PavanSargar/skillwhisk-plugin/actions/runs/46764820401)
