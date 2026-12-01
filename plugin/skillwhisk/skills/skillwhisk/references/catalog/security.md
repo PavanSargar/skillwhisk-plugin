@@ -2,9 +2,9 @@
 
 Recipe and skill metadata from SkillWhisk.
 
-## [Web application security audit](https://skillwhisk.vercel.app/recipes/web-application-security-audit)
+## [Basic web app security audit](https://skillwhisk.vercel.app/recipes/web-application-security-audit)
 
-Review supplied app code for weaknesses in server-side controls and data handling.
+Review a web application’s baseline security using supplied code, configuration, and test evidence.
 
 - **[Security Best Practices](https://github.com/openai/skills/blob/main/skills/.curated/security-best-practices/SKILL.md)**. Use the language-specific guidance to identify insecure defaults and review supplied code. Upstream documents Codex . 28.9K GitHub stars on the source repository
 

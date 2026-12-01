@@ -2,6 +2,12 @@
 
 Recipe and skill metadata from SkillWhisk.
 
+## [High-retention mobile app](https://skillwhisk.vercel.app/recipes/high-retention-mobile-app)
+
+Build an app people return to, with a clear core action, fresh content, and saved progress.
+
+- **[Expo Native UI](https://github.com/expo/skills/tree/main/plugins/expo/skills/expo-native-ui)**. Build native-feeling screens with platform-aware controls, safe areas and device checks. License · MIT
+
 ## [Habit tracker](https://skillwhisk.vercel.app/recipes/habit-tracker)
 
 Track repeatable habits and keep check-ins reliable across days.
